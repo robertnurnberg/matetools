@@ -1,7 +1,7 @@
 import argparse, chess, gzip, re, requests, sys, time
 import chess.chesstb as chesstb
 
-TABLEBASE_URL = "https://huggingface.co/buckets/noobpwnftw/chesstb/resolve/full"
+TABLEBASE_URL = "https://huggingface.co/buckets/chesstb/chesstb/resolve/full"
 PAGE_SIZE = 512 * 1024
 
 
