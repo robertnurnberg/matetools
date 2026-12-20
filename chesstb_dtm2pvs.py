@@ -104,23 +104,16 @@ def patch_remote_seam():
 
     chesstb.Tablebase._find = _custom_find
 
-    for open_name, cache_attr in (
-        ("_open_wdl", "_wdl_cache"),
-        ("_open_dtz", "_dtz_cache"),
-        ("_open_dtc", "_dtc_cache"),
-        ("_open_dtm", "_dtm_cache"),
-        ("_open_dtm50", "_dtm50_cache"),
-    ):
-        orig_opener = getattr(chesstb.Tablebase, open_name)
+    orig_open = chesstb.Tablebase._open
 
-        def _wrapped(self, cfg, orig_opener=orig_opener, cache_attr=cache_attr):
-            try:
-                return orig_opener(self, cfg)
-            except FileNotFoundError:
-                getattr(self, cache_attr)[cfg.cache_key] = None
-                return None
+    def _open(self, kind, cfg):
+        try:
+            return orig_open(self, kind, cfg)
+        except FileNotFoundError:
+            self._caches[kind][cfg.cache_key] = None
+            return None
 
-        setattr(chesstb.Tablebase, open_name, _wrapped)
+    chesstb.Tablebase._open = _open
 
 
 def open_file_rt(filename):
